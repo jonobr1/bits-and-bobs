@@ -228,8 +228,8 @@ export default function App(domElement) {
     }
 
     function update(elapsed) {
-      const timeDelta = elapsed - previousElapsed;
-      const drag = timeDelta / 250;
+      const timeDelta = Math.min(elapsed - previousElapsed, 50);
+      const decay = 1 - Math.exp(-timeDelta / 250);
       if (group.children.length < 50) {
         h = clamp(baseHue + 0.5 * Math.random() - 0.25, 0, 1);
         s = 1;
@@ -274,7 +274,7 @@ export default function App(domElement) {
           }
         });
       }
-      camera.position.y -= (window.scrollY * 0.001 + camera.position.y) * drag;
+      camera.position.y += (-window.scrollY * 0.001 - camera.position.y) * decay;
       if (!prefersReducedMotion) {
         group.rotation.y = (-0.01 * elapsed) / 1000;
       }
