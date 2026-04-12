@@ -4,15 +4,21 @@
     <meta charset="utf-8" />
     <!-- Primary Meta Tags -->
     <title>Bits &amp; Bobs Co</title>
-    <meta name="title" content="Bits &amp; Bobs Co" />
     <meta
       name="description"
       content="A culture-led software company • Established 2023"
     />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#bbccbb" />
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://bits-n-bobs.com/" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.bits-n-bobs.com/" />
+    <meta property="og:site_name" content="Bits &amp; Bobs Co" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://bits-n-bobs.com/" />
     <meta property="og:title" content="Bits &amp; Bobs Co" />
     <meta
       property="og:description"
@@ -20,12 +26,12 @@
     />
     <meta
       property="og:image"
-      content="https://www.bits-n-bobs.com/images/thumbnail.jpg"
+      content="https://bits-n-bobs.com/images/thumbnail.jpg"
     />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://www.bits-n-bobs.com/" />
+    <meta property="twitter:url" content="https://bits-n-bobs.com/" />
     <meta property="twitter:title" content="Bits &amp; Bobs Co" />
     <meta
       property="twitter:description"
@@ -33,18 +39,51 @@
     />
     <meta
       property="twitter:image"
-      content="https://www.bits-n-bobs.com/images/thumbnail.jpg"
+      content="https://bits-n-bobs.com/images/thumbnail.jpg"
     />
 
-    <!-- Meta Tags Generated with https://metatags.io -->
-    <meta name="theme-color" content="rgb(222, 232, 222)" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="stylesheet" type="text/css" href="./main.css" />
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Bits & Bobs Co",
+      "alternateName": "Bits N Bobs Co",
+      "url": "https://bits-n-bobs.com/",
+      "logo": "https://bits-n-bobs.com/images/icon.png",
+      "foundingDate": "2023",
+      "description": "A culture-led software company at the intersection of music, design, and artificial intelligence.",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "9854 National Blvd #1537",
+        "addressLocality": "Los Angeles",
+        "addressRegion": "CA",
+        "postalCode": "90034",
+        "addressCountry": "US"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+1-833-566-6394",
+        "email": "hello@bnbbs.co",
+        "contactType": "customer support"
+      }
+    }
+    </script>
+
+    <!-- Icons -->
     <link rel="icon" href="./images/icon.png" />
+    <link rel="apple-touch-icon" href="./images/icon.png" />
+
+    <!-- Resource Hints -->
+    <link rel="preconnect" href="https://www.googletagmanager.com" />
+
+    <!-- Styles -->
+    <link rel="stylesheet" type="text/css" href="./main.css" />
   </head>
   <body>
+    <a class="sr-only" href="#main-content">Skip to main content</a>
     <div id="seo">
-      <div id="navigation">
+      <header id="navigation">
         <h1 id="wordmark">
           <span>Bits</span>
           <span>
@@ -54,38 +93,40 @@
           <span>Co</span>
         </h1>
         <p class="founded">Est 2023</p>
-      </div>
-      <section id="we-are">
-        <h2 class="hidden"><a href="#we-are">We are</a></h2>
-        <p class="subheading">a software company</p>
-      </section>
-      <section id="vision">
-        <h2><a href="#vision">Vision</a></h2>
-        <p>
-          To unlock human creativity through technology that blends art,
-          education, and play—making learning and expression more accessible,
-          engaging, and meaningful for people of all ages.
-        </p>
-      </section>
-      <section id="mission">
-        <h2><a href="#mission">Mission</a></h2>
-        <p>
-          We create pioneering tools at the intersection of music, design, and
-          artificial intelligence, empowering educators, creators, and
-          communities to explore new ways of learning and self-expression.
-        </p>
-      </section>
-      <section id="team">
-        <h2><a href="#team">Team</a></h2>
-        <p>
-          Our team unites 20+ years of expertise in AI, design, and education.
-          With a track record of building globally adopted creative tools and
-          leading successful startups, we bring both technical innovation and
-          human-centered design to every project.
-        </p>
-      </section>
-      <section id="contact">
-        <h2 class="hidden"><a href="#contact">Reach us</a></h2>
+      </header>
+      <main id="main-content">
+        <section id="we-are">
+          <h2 class="sr-only"><a href="#we-are">We are</a></h2>
+          <p class="subheading">a software company</p>
+        </section>
+        <section id="vision">
+          <h2><a href="#vision">Vision</a></h2>
+          <p>
+            To unlock human creativity through technology that blends art,
+            education, and play—making learning and expression more accessible,
+            engaging, and meaningful for people of all ages.
+          </p>
+        </section>
+        <section id="mission">
+          <h2><a href="#mission">Mission</a></h2>
+          <p>
+            We create pioneering tools at the intersection of music, design, and
+            artificial intelligence, empowering educators, creators, and
+            communities to explore new ways of learning and self-expression.
+          </p>
+        </section>
+        <section id="team">
+          <h2><a href="#team">Team</a></h2>
+          <p>
+            Our team unites 20+ years of expertise in AI, design, and education.
+            With a track record of building globally adopted creative tools and
+            leading successful startups, we bring both technical innovation and
+            human-centered design to every project.
+          </p>
+        </section>
+      </main>
+      <footer id="contact">
+        <h2 class="sr-only"><a href="#contact">Reach us</a></h2>
         <div class="direct-line">
           <p>
             <a href="tel:+18335666394">1 (833) 566-6394</a>
@@ -93,35 +134,27 @@
           </p>
         </div>
         <div class="aux">
-          <div class="address">
+          <address class="address">
             <span>Bits N Bobs Co.</span>
             <span>9854 National Blvd #1537</span>
             <span>Los Angeles, CA 90034</span>
-          </div>
-          <!-- <div class="social">
-            <a href="#">
-              <span class="substack">Newsletter</span>
-            </a>
-          </div> -->
+          </address>
         </div>
-      </section>
+      </footer>
     </div>
-    <div class="scripts">
-      <!-- Google tag (gtag.js) -->
-      <script
-        async
-        src="https://www.googletagmanager.com/gtag/js?id=G-6RZ39Z2RRJ"
-      ></script>
-      <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() {
-          dataLayer.push(arguments);
-        }
-        gtag('js', new Date());
-
-        gtag('config', 'G-6RZ39Z2RRJ');
-      </script>
-      <script async src="./index.js"></script>
-    </div>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-6RZ39Z2RRJ"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-6RZ39Z2RRJ');
+    </script>
+    <script async src="./index.js"></script>
   </body>
 </html>

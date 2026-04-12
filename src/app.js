@@ -22,6 +22,7 @@ const TWO_PI = Math.PI * 2;
 const background = 0xbbccbb;
 const color = new Color();
 const isMobile = navigator.maxTouchPoints > 0;
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let isMounted = false;
 
 ShaderChunk.shadowmap_pars_fragment.replace(
@@ -198,6 +199,8 @@ export default function App(domElement) {
 
     domElement.appendChild(temp);
     domElement.appendChild(renderer.domElement);
+    renderer.domElement.setAttribute('aria-hidden', 'true');
+    renderer.domElement.setAttribute('role', 'presentation');
     window.addEventListener('resize', resize);
     resize();
 
@@ -265,10 +268,16 @@ export default function App(domElement) {
         requestAnimationFrame(() => {
           domElement.classList.add('ready');
           isMounted = true;
+          if (prefersReducedMotion) {
+            renderer.setAnimationLoop(null);
+            composer.render();
+          }
         });
       }
       camera.position.y -= (window.scrollY * 0.001 + camera.position.y) * drag;
-      group.rotation.y = (-0.01 * elapsed) / 1000;
+      if (!prefersReducedMotion) {
+        group.rotation.y = (-0.01 * elapsed) / 1000;
+      }
       composer.render();
       previousElapsed = elapsed;
     }

@@ -27,6 +27,7 @@ body {
   line-height: 115%;
   font-weight: 400;
   color: #000;
+  background-color: #bbccbb;
 }
 body #app {
   position: fixed;
@@ -99,6 +100,7 @@ body p {
   margin: 0 auto;
 }
 body .address {
+  font-style: normal;
   max-width: 18rem;
 }
 body .address span {
@@ -132,7 +134,8 @@ body #navigation .founded {
   top: 0;
   right: 0;
 }
-body section {
+body section,
+body footer {
   position: relative;
   height: calc(100vh - 4rem);
   padding: 3rem 1rem 1rem;
@@ -154,8 +157,20 @@ body .substack:before {
   background-position: center;
   background-repeat: no-repeat;
 }
-.scripts,
-.hidden {
-  display: none;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #app {
+    transition: none;
+  }
 }
 /*# sourceMappingURL=main.css.map */

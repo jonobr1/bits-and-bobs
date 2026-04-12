@@ -28377,6 +28377,7 @@ void main() {
   var background = 12307643;
   var color = new Color();
   var isMobile = navigator.maxTouchPoints > 0;
+  var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var isMounted = false;
   ShaderChunk.shadowmap_pars_fragment.replace(
     "#ifdef USE_SHADOWMAP",
@@ -28537,6 +28538,8 @@ void main() {
       dirLight.castShadow = true;
       domElement2.appendChild(temp);
       domElement2.appendChild(renderer.domElement);
+      renderer.domElement.setAttribute("aria-hidden", "true");
+      renderer.domElement.setAttribute("role", "presentation");
       window.addEventListener("resize", resize);
       resize();
       renderer.setAnimationLoop(update);
@@ -28588,10 +28591,16 @@ void main() {
           requestAnimationFrame(() => {
             domElement2.classList.add("ready");
             isMounted = true;
+            if (prefersReducedMotion) {
+              renderer.setAnimationLoop(null);
+              composer.render();
+            }
           });
         }
         camera.position.y -= (window.scrollY * 1e-3 + camera.position.y) * drag;
-        group.rotation.y = -0.01 * elapsed / 1e3;
+        if (!prefersReducedMotion) {
+          group.rotation.y = -0.01 * elapsed / 1e3;
+        }
         composer.render();
         previousElapsed = elapsed;
       }
