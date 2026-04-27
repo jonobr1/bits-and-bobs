@@ -33,7 +33,7 @@
   "homepage": "https://github.com/jonobr1/bits-and-bobs#readme",
   "devDependencies": {
     "concurrently": "^6.4.0",
-    "esbuild": "^0.19.11",
+    "esbuild": "^0.28.0",
     "eslint": "^8.18.0",
     "less": "^4.1.2",
     "less-watch-compiler": "^1.16.3"
