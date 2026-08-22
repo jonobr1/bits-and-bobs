@@ -32,14 +32,14 @@
   },
   "homepage": "https://github.com/jonobr1/bits-and-bobs#readme",
   "devDependencies": {
-    "concurrently": "^6.4.0",
-    "esbuild": "^0.28.0",
-    "eslint": "^8.18.0",
-    "less": "^4.1.2",
-    "less-watch-compiler": "^1.16.3"
+    "concurrently": "^10.0.5",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.9.0",
+    "less": "^4.9.0",
+    "less-watch-compiler": "^1.19.9"
   },
   "dependencies": {
-    "@types/three": "^0.179.0",
-    "three": "^0.179.1"
+    "@types/three": "^0.185.4",
+    "three": "^0.185.1"
   }
 }
