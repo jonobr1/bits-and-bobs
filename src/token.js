@@ -1,13 +1,12 @@
 import { LatheGeometry, Path, Mesh, Texture, MeshPhongMaterial } from 'three';
 
 const segments = {
-  cap: [0.5, 64],
-  radial: [4, 64],
+  cap: [0.5, 12],
+  radial: [4, 24],
+  height: 4,
 };
 const sizes = [0, 4];
 
-// TODO: Move to an encapsulated model or SDF
-// to improve page loads
 class TokenGeometry extends LatheGeometry {
   constructor(
     radius,
@@ -85,7 +84,7 @@ class TokenGeometry extends LatheGeometry {
 export class Token extends Mesh {
   isToken = true;
 
-  constructor(colors) {
+  constructor(colors, geometries) {
     const radius = 1;
     const sid = Math.floor(Math.random() * segments.cap.length);
     const sc = segments.cap[sid];
@@ -101,7 +100,9 @@ export class Token extends Mesh {
       }
     }
 
-    const canvas = document.createElement('canvas');
+    const canvas = typeof document === 'undefined'
+      ? new OffscreenCanvas(1, 128)
+      : document.createElement('canvas');
     const ctx = canvas.getContext('2d');
 
     canvas.width = 1;
@@ -120,7 +121,14 @@ export class Token extends Mesh {
     const texture = new Texture(canvas);
     texture.needsUpdate = true;
 
-    const geometry = new TokenGeometry(radius, radius * size, sc, sr, 32, type);
+    // Colors and transforms vary per token, but only eight profiles exist.
+    const key = [sid, size, type].join(':');
+    let geometry = geometries.get(key);
+    if (!geometry) {
+      geometry = new TokenGeometry(radius, radius * size, sc, sr, segments.height, type);
+      geometry.computeBoundingSphere();
+      geometries.set(key, geometry);
+    }
     const material = new MeshPhongMaterial({
       color: 0xffffff,
       map: texture,

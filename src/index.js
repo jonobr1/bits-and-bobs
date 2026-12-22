@@ -1,9 +1,102 @@
-import App from './app.js';
+import { start } from './renderer.js';
 
-const seo = document.querySelector('#seo');
-const domElement = document.createElement('div');
+const app = document.querySelector('#app');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const connection = navigator.connection;
+let unmount;
 
-domElement.id = 'app';
-document.body.insertBefore(domElement, seo);
+function update() {
+  if (reducedMotion.matches || connection?.saveData) {
+    unmount?.();
+    unmount = undefined;
+  } else if (!unmount && !document.hidden) {
+    unmount = mount();
+  }
+}
 
-App(domElement);
+function mount() {
+  let canvas = document.createElement('canvas');
+  let worker;
+  let dispose;
+  let stopped = false;
+  const view = { mobile: navigator.maxTouchPoints > 0 };
+
+  function resize() {
+    view.width = app.clientWidth;
+    view.height = app.clientHeight;
+    view.pixelRatio = window.devicePixelRatio;
+    worker?.postMessage(view);
+  }
+
+  function scroll() {
+    view.scrollY = window.scrollY;
+    worker?.postMessage({ scrollY: view.scrollY });
+  }
+
+  function stop() {
+    if (stopped) return;
+    stopped = true;
+    window.removeEventListener('resize', resize);
+    window.removeEventListener('scroll', scroll);
+    worker?.terminate();
+    dispose?.();
+    canvas.remove();
+    app.classList.remove('ready');
+  }
+
+  function onStatus(status) {
+    if (stopped) return;
+    if (status === 'ready') app.classList.add('ready');
+    else if (status === 'unsupported') startOnMainThread();
+    else stop();
+  }
+
+  async function startOnMainThread() {
+    if (stopped) return;
+    if (worker) {
+      // A transferred canvas cannot be reclaimed by the main thread.
+      worker.terminate();
+      worker = undefined;
+      canvas.remove();
+      canvas = document.createElement('canvas');
+      app.appendChild(canvas);
+    }
+    try {
+      dispose = await start(canvas, view, onStatus);
+      if (stopped) dispose?.();
+    } catch (error) {
+      console.warn('Keeping the static background.', error);
+      stop();
+    }
+  }
+
+  resize();
+  scroll();
+  app.appendChild(canvas);
+  window.addEventListener('resize', resize);
+  window.addEventListener('scroll', scroll, { passive: true });
+
+  // Local files have opaque origins and cannot reliably launch a worker.
+  if (location.protocol !== 'file:' && canvas.transferControlToOffscreen && window.Worker) {
+    try {
+      worker = new Worker('./renderer.js');
+      worker.onmessage = ({ data }) => onStatus(data);
+      worker.onerror = () => {
+        if (app.classList.contains('ready')) stop();
+        else startOnMainThread();
+      };
+      const surface = canvas.transferControlToOffscreen();
+      worker.postMessage({ canvas: surface, view }, [surface]);
+    } catch {
+      startOnMainThread();
+    }
+  } else {
+    startOnMainThread();
+  }
+  return stop;
+}
+
+reducedMotion.addEventListener('change', update);
+connection?.addEventListener('change', update);
+document.addEventListener('visibilitychange', update);
+requestAnimationFrame(update);
