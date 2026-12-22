@@ -76,7 +76,7 @@ function App(context, view, onReady) {
   const geometries = new Map();
   const color = new Color();
   const baseHue = Math.random();
-  let width, height, pixelRatio;
+  let width, height, frameHeight, pixelRatio;
   let previousElapsed;
   let slowFrames = 0;
   let ready = false;
@@ -98,13 +98,14 @@ function App(context, view, onReady) {
   function resize() {
     width = view.width;
     height = view.height;
+    frameHeight = view.frameHeight;
     pixelRatio = view.pixelRatio;
     const ratio = Math.min(pixelRatio, maxPixelRatio);
     renderer.setPixelRatio(ratio);
     composer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    // Extend the view under the toolbars without magnifying the tokens.
+    camera.setViewOffset(width, frameHeight, 0, view.offsetY, width, height);
     composer.setSize(width, height);
     fxaa.uniforms.resolution.value.set(1 / canvas.width, 1 / canvas.height);
     previousElapsed = undefined;
@@ -135,7 +136,8 @@ function App(context, view, onReady) {
   }
 
   function update(elapsed) {
-    if (width !== view.width || height !== view.height || pixelRatio !== view.pixelRatio) {
+    if (width !== view.width || height !== view.height ||
+        frameHeight !== view.frameHeight || pixelRatio !== view.pixelRatio) {
       resize();
     }
 

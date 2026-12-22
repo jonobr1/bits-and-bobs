@@ -41,7 +41,6 @@ body {
     height: 100lvh;
     z-index: -1;
     pointer-events: none;
-    overflow: hidden;
     canvas {
       display: block;
       width: 100%;
@@ -125,10 +124,11 @@ body {
 
   #navigation {
     position: fixed;
-    top: 1rem;
-    left: 1rem;
-    width: calc(100svw - 2rem);
-    height: calc(100svh - 2rem);
+    top: calc(1rem + env(safe-area-inset-top));
+    left: calc(1rem + env(safe-area-inset-left));
+    right: calc(1rem + env(safe-area-inset-right));
+    height: calc(100svh - 2rem - env(safe-area-inset-top));
+    max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     margin: 0;
     pointer-events: none;
     touch-action: none;
@@ -150,6 +150,8 @@ body {
     position: relative;
     height: calc(100svh - 4rem);
     padding: 3rem 1rem 1rem;
+    padding-left: calc(1rem + env(safe-area-inset-left));
+    padding-right: calc(1rem + env(safe-area-inset-right));
   }
 
   .substack {
@@ -167,6 +169,30 @@ body {
       background-size: 100%;
       background-position: center;
       background-repeat: no-repeat;
+    }
+  }
+}
+
+// Safari clips even fixed layers at the ends of the document. Leave room
+// for its translucent toolbars and keep the content aligned inside that space.
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: browser) {
+    html:has(#app canvas) {
+      scroll-snap-type: y proximity;
+
+      body {
+        // The expanded bottom toolbar can occupy 158px on an iPhone.
+        --toolbar-space: min(168px, 30svh);
+        padding-block: var(--toolbar-space);
+      }
+      #app canvas {
+        position: absolute;
+        top: calc(-1 * var(--toolbar-space));
+        height: calc(100svh + 2 * var(--toolbar-space));
+        min-height: calc(100% + var(--toolbar-space));
+      }
+      #seo { scroll-snap-align: start; }
+      #contact { scroll-snap-align: end; }
     }
   }
 }

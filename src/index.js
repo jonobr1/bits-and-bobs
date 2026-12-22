@@ -20,22 +20,32 @@ function mount() {
   let dispose;
   let stopped = false;
   const view = { mobile: navigator.maxTouchPoints > 0 };
+  const observer = new ResizeObserver(resize);
 
   function resize() {
-    view.width = app.clientWidth;
-    view.height = app.clientHeight;
+    const width = canvas.clientWidth;
+    view.offsetY = canvas.offsetTop;
+    // Safari can reset the page to the start of the toolbar padding on rotation.
+    if (view.width && width !== view.width && window.scrollY === 0 && view.offsetY < 0) {
+      window.scrollTo(0, -view.offsetY);
+    }
+    view.width = width;
+    view.height = canvas.clientHeight;
+    view.frameHeight = app.clientHeight;
     view.pixelRatio = window.devicePixelRatio;
+    view.scrollY = window.scrollY + view.offsetY;
     worker?.postMessage(view);
   }
 
   function scroll() {
-    view.scrollY = window.scrollY;
+    view.scrollY = window.scrollY + view.offsetY;
     worker?.postMessage({ scrollY: view.scrollY });
   }
 
   function stop() {
     if (stopped) return;
     stopped = true;
+    observer.disconnect();
     window.removeEventListener('resize', resize);
     window.removeEventListener('scroll', scroll);
     worker?.terminate();
@@ -70,9 +80,10 @@ function mount() {
     }
   }
 
-  resize();
-  scroll();
   app.appendChild(canvas);
+  resize();
+  // Safari can update viewport units without firing a window resize.
+  observer.observe(app);
   window.addEventListener('resize', resize);
   window.addEventListener('scroll', scroll, { passive: true });
 
