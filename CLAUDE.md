@@ -11,7 +11,7 @@ Run all commands from this directory — `website/` is the repo root (`.git` liv
 - `npm run less` - Watch/compile `src/main.less` → `public/main.css` (long-running watcher, never exits)
 - `npm run build` - Compile LESS and build the minified browser scripts in `public/`, including source maps.
 - One-off CSS build (no watcher): `npx lessc src/main.less public/main.css`
-- No tests and no lint script. `eslint` is in devDependencies but there is no eslint config. After building, check both `file://` and HTTP. Verify the tokens keep moving after the one-second fade without scrolling. A still image alone can be the fallback.
+- No tests and no lint script. `eslint` is in devDependencies but there is no eslint config. After building, check both `file://` and HTTP. Verify the scene fades in over solid `#bbccbb` for one second and the tokens keep moving without scrolling.
 
 ## Gotchas
 
@@ -26,7 +26,7 @@ Run all commands from this directory — `website/` is the repo root (`.git` liv
 Three.js-based single-page website for Bits & Bobs Co.
 
 ### Core Structure
-- **Entry point**: `src/index.js` manages the canvas over the static `#app` background and forwards resize and scroll updates.
+- **Entry point**: `src/index.js` manages the canvas in `#app` and forwards resize and scroll updates.
 - **Renderer**: `src/renderer.js` checks WebGL 2 support before loading the standalone scene bundle. It uses a worker with OffscreenCanvas when possible. Opening `public/index.html` directly uses classic scripts on the main thread so file previews animate without a server.
 - **Main app**: `src/app.js` — scene setup, post-processing pipeline, animation loop
 - **3D components**: `src/token.js` — `TokenGeometry` (a `LatheGeometry` subclass) and the `Token` mesh with a generated gradient texture
@@ -35,7 +35,7 @@ Three.js-based single-page website for Bits & Bobs Co.
 - **Post-processing chain**: EffectComposer with RenderPass → FXAA (ShaderPass) → BokehPass → OutputPass
 - **Shadows**: PCF shadow mapping with a 512-pixel shadow map on touch devices and 1024 elsewhere.
 - **Procedural tokens**: lathe profiles varied by `TokenGeometry.WARP_TYPES` (`BULGE` / `PINCH`)
-- **Adaptive rendering**: Reduced motion, data saving and unavailable WebGL use `images/scene.webp`. The animation shares token geometries and disables BokehPass on sustained slow frames.
+- **Adaptive rendering**: Reduced motion, data saving and unavailable WebGL leave the solid background in place. The animation shares token geometries and disables BokehPass on sustained slow frames.
 
 ## File Structure
 - `src/` - ES modules (`index.js`, `renderer.js`, `app.js`, `token.js`) plus `main.less`
