@@ -19,37 +19,48 @@ function mount() {
   let canvas = document.createElement('canvas');
   let worker;
   let dispose;
+  let inset = 0;
   let scrollEnd;
   let stopped = false;
   const view = { mobile: navigator.maxTouchPoints > 0 };
   const observer = new ResizeObserver(resize);
 
   function resize() {
+    const frameHeight = app.clientHeight;
+    let y = view.frameHeight ? window.scrollY - inset : initialY;
     view.offsetY = canvas.offsetTop;
-    if (scroller === content) {
-      scrollEnd = content.scrollHeight - content.clientHeight;
-      // Only the content moves. Keep the root inset behind Safari's toolbars.
-      if (window.visualViewport?.scale === 1 && window.scrollY !== -view.offsetY) {
-        window.scrollTo({ top: -view.offsetY });
+    if (view.offsetY < 0) {
+      // Move section boundaries with 100lvh unless Safari already repositioned the link.
+      if (view.frameHeight && y % view.frameHeight === 0) {
+        y = (y / view.frameHeight) * frameHeight;
       }
+      inset = parseFloat(getComputedStyle(content, '::after').height);
+      scrollEnd = content.scrollHeight - window.innerHeight - inset;
     }
     view.width = canvas.clientWidth;
     view.height = canvas.clientHeight;
-    view.frameHeight = app.clientHeight;
+    view.frameHeight = frameHeight;
     view.pixelRatio = window.devicePixelRatio;
-    view.scrollY = contentY();
+    view.scrollY = syncScroll(y + inset);
     worker?.postMessage(view);
   }
 
-  // Ignore elastic overscroll in the camera's parallax.
-  function contentY() {
-    if (scroller === window) return window.scrollY;
-    return Math.max(0, Math.min(content.scrollTop, scrollEnd));
+  // Keep Safari's native scroll momentum between the first and last sections.
+  // Only correct an overshoot into the extra space behind the toolbars.
+  function syncScroll(y) {
+    if (!inset) return y;
+    const top = Math.max(inset, Math.min(y, scrollEnd));
+    if (Math.abs(top - window.scrollY) >= 1 && window.visualViewport?.scale === 1) {
+      window.scrollTo({ top });
+    }
+    return top - inset;
   }
 
   function scroll() {
-    view.scrollY = contentY();
-    worker?.postMessage({ scrollY: view.scrollY });
+    const scrollY = syncScroll(window.scrollY);
+    if (view.scrollY === scrollY) return;
+    view.scrollY = scrollY;
+    worker?.postMessage({ scrollY });
   }
 
   function stop() {
@@ -57,13 +68,13 @@ function mount() {
     stopped = true;
     observer.disconnect();
     window.removeEventListener('resize', resize);
-    scroller.removeEventListener('scroll', scroll);
+    window.removeEventListener('scroll', scroll);
     worker?.terminate();
     dispose?.();
-    const top = contentY();
+    const top = window.scrollY - inset;
     canvas.remove();
     app.classList.remove('ready');
-    if (scroller === content) window.scrollTo({ top });
+    if (inset) window.scrollTo({ top });
   }
 
   function onStatus(status) {
@@ -92,15 +103,15 @@ function mount() {
     }
   }
 
-  const top = window.scrollY;
+  // Read before inserting the canvas, which adds the Safari spacers.
+  const initialY = window.scrollY;
   app.appendChild(canvas);
-  const scroller = canvas.offsetTop < 0 ? content : window;
-  if (scroller === content) content.scrollTop = top;
   resize();
   // Safari can update viewport units without firing a window resize.
   observer.observe(app);
+  if (inset) observer.observe(content);
   window.addEventListener('resize', resize);
-  scroller.addEventListener('scroll', scroll, { passive: true });
+  window.addEventListener('scroll', scroll, { passive: true });
 
   // Local files have opaque origins and cannot reliably launch a worker.
   if (location.protocol !== 'file:' && canvas.transferControlToOffscreen && window.Worker) {

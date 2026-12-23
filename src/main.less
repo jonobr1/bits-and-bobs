@@ -180,26 +180,29 @@ body {
   }
 }
 
-// Safari clips fixed layers when the document bounces. Keep the document
-// behind the toolbars and let the content scroll independently of the canvas.
+// Safari collapses the toolbars on document scroll, but clips fixed layers
+// at the document edges. Leave room beyond both ends for fast flicks.
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: browser) {
     html:has(#app canvas) {
       --toolbar-space: min(168px, 30svh);
-      overflow: hidden;
       overscroll-behavior-y: none;
 
-      body {
-        height: 100lvh;
-        padding-block: var(--toolbar-space);
+      #main-content::before,
+      #seo::after {
+        content: "";
+        display: block;
+        // Safari can move a screenful before reporting a toolbar transition.
+        height: calc(100lvmax + var(--toolbar-space));
       }
-      #seo {
-        position: fixed;
-        inset: calc(-1 * var(--toolbar-space)) 0;
-        padding-block: var(--toolbar-space);
-        scroll-padding-block: var(--toolbar-space);
-        overflow-y: auto;
-        overscroll-behavior-y: contain;
+      // Hold the first and last sections still during overscroll.
+      #we-are {
+        position: sticky;
+        bottom: calc(100dvh - 100lvh);
+      }
+      #contact {
+        position: sticky;
+        top: calc(100dvh - 100svh);
       }
       #app canvas {
         position: absolute;
