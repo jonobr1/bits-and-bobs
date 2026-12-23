@@ -124,7 +124,6 @@ body #navigation {
   max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   margin: 0;
   pointer-events: none;
-  touch-action: none;
   z-index: 100;
 }
 body #navigation h1 {
@@ -172,11 +171,13 @@ body .substack:before {
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: browser) {
     html:has(#app canvas) {
-      scroll-snap-type: y proximity;
-    }
-    html:has(#app canvas) body {
       --toolbar-space: min(168px, 30svh);
-      padding-block: var(--toolbar-space);
+    }
+    html:has(#app canvas) #main-content::before,
+    html:has(#app canvas) #seo::after {
+      content: "";
+      display: block;
+      height: var(--toolbar-space);
     }
     html:has(#app canvas) #app canvas {
       position: absolute;
@@ -184,11 +185,13 @@ body .substack:before {
       height: calc(100svh + 2 * var(--toolbar-space));
       min-height: calc(100% + var(--toolbar-space));
     }
-    html:has(#app canvas) #seo {
-      scroll-snap-align: start;
+    html:has(#app canvas) #we-are {
+      position: sticky;
+      bottom: calc(100dvh - 100lvh);
     }
     html:has(#app canvas) #contact {
-      scroll-snap-align: end;
+      position: sticky;
+      top: calc(100dvh - 100svh);
     }
   }
 }

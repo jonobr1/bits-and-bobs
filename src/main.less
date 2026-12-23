@@ -133,7 +133,6 @@ body {
     max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     margin: 0;
     pointer-events: none;
-    touch-action: none;
     z-index: 100;
     h1 {
       position: absolute;
@@ -181,17 +180,18 @@ body {
   }
 }
 
-// Safari clips even fixed layers at the ends of the document. Leave room
-// for its translucent toolbars and keep the content aligned inside that space.
+// Safari clips fixed layers at the ends of the document. Reserve space for
+// the translucent toolbars without putting the page into scroll-snap mode.
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: browser) {
     html:has(#app canvas) {
-      scroll-snap-type: y proximity;
+      --toolbar-space: min(168px, 30svh);
 
-      body {
-        // The expanded bottom toolbar can occupy 158px on an iPhone.
-        --toolbar-space: min(168px, 30svh);
-        padding-block: var(--toolbar-space);
+      #main-content::before,
+      #seo::after {
+        content: "";
+        display: block;
+        height: var(--toolbar-space);
       }
       #app canvas {
         position: absolute;
@@ -199,8 +199,15 @@ body {
         height: calc(100svh + 2 * var(--toolbar-space));
         min-height: calc(100% + var(--toolbar-space));
       }
-      #seo { scroll-snap-align: start; }
-      #contact { scroll-snap-align: end; }
+      // Keep the content in place while the scroll reaches either spacer.
+      #we-are {
+        position: sticky;
+        bottom: calc(100dvh - 100lvh);
+      }
+      #contact {
+        position: sticky;
+        top: calc(100dvh - 100svh);
+      }
     }
   }
 }

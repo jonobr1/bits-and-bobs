@@ -18,6 +18,7 @@ function mount() {
   let canvas = document.createElement('canvas');
   let worker;
   let dispose;
+  let scrollEnd;
   let stopped = false;
   const view = { mobile: navigator.maxTouchPoints > 0 };
   const observer = new ResizeObserver(resize);
@@ -25,20 +26,33 @@ function mount() {
   function resize() {
     const width = canvas.clientWidth;
     view.offsetY = canvas.offsetTop;
-    // Safari can reset the page to the start of the toolbar padding on rotation.
-    if (view.width && width !== view.width && window.scrollY === 0 && view.offsetY < 0) {
-      window.scrollTo(0, -view.offsetY);
+    if (view.offsetY < 0) {
+      scrollEnd = document.documentElement.scrollHeight - window.innerHeight + view.offsetY;
+      if (width !== view.width) alignEdges();
     }
     view.width = width;
     view.height = canvas.clientHeight;
     view.frameHeight = app.clientHeight;
     view.pixelRatio = window.devicePixelRatio;
-    view.scrollY = window.scrollY + view.offsetY;
+    view.scrollY = contentY() + view.offsetY;
     worker?.postMessage(view);
   }
 
+  // Keep the camera with the content while the toolbar spacers scroll past.
+  function contentY() {
+    if (view.offsetY >= 0) return window.scrollY;
+    return Math.max(-view.offsetY, Math.min(window.scrollY, scrollEnd));
+  }
+
+  // Only leave a spacer at rest, never during a swipe or its momentum.
+  function alignEdges() {
+    if (window.visualViewport?.scale > 1) return;
+    const top = contentY();
+    if (Math.abs(window.scrollY - top) >= 1) window.scrollTo({ top });
+  }
+
   function scroll() {
-    view.scrollY = window.scrollY + view.offsetY;
+    view.scrollY = contentY() + view.offsetY;
     worker?.postMessage({ scrollY: view.scrollY });
   }
 
@@ -48,6 +62,7 @@ function mount() {
     observer.disconnect();
     window.removeEventListener('resize', resize);
     window.removeEventListener('scroll', scroll);
+    document.removeEventListener('scrollend', alignEdges);
     worker?.terminate();
     dispose?.();
     canvas.remove();
@@ -86,6 +101,7 @@ function mount() {
   observer.observe(app);
   window.addEventListener('resize', resize);
   window.addEventListener('scroll', scroll, { passive: true });
+  document.addEventListener('scrollend', alignEdges);
 
   // Local files have opaque origins and cannot reliably launch a worker.
   if (location.protocol !== 'file:' && canvas.transferControlToOffscreen && window.Worker) {
