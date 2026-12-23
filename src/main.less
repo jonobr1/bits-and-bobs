@@ -88,6 +88,8 @@ body {
     transform: translate(-50%, -50%);
   }
   .subheading {
+    // Keep the tagline centered between Safari's expanded controls.
+    top: 50svh;
     width: calc(100% - 2rem);
     text-wrap: balance;
     text-transform: uppercase;
@@ -148,10 +150,16 @@ body {
   section,
   footer {
     position: relative;
-    height: calc(100svh - 4rem);
+    box-sizing: border-box;
     padding: 3rem 1rem 1rem;
     padding-left: calc(1rem + env(safe-area-inset-left));
     padding-right: calc(1rem + env(safe-area-inset-right));
+  }
+  section {
+    min-height: 100lvh;
+  }
+  footer {
+    min-height: 100svh;
   }
 
   .substack {

@@ -83,6 +83,7 @@ body .direct-line {
   transform: translate(-50%, -50%);
 }
 body .subheading {
+  top: 50svh;
   width: calc(100% - 2rem);
   text-wrap: balance;
   text-transform: uppercase;
@@ -140,10 +141,16 @@ body #navigation .founded {
 body section,
 body footer {
   position: relative;
-  height: calc(100svh - 4rem);
+  box-sizing: border-box;
   padding: 3rem 1rem 1rem;
   padding-left: calc(1rem + env(safe-area-inset-left));
   padding-right: calc(1rem + env(safe-area-inset-right));
+}
+body section {
+  min-height: 100lvh;
+}
+body footer {
+  min-height: 100svh;
 }
 body .substack {
   position: relative;
