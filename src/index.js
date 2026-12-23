@@ -1,6 +1,7 @@
 import { start } from './renderer.js';
 
 const app = document.querySelector('#app');
+const content = document.querySelector('#seo');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const connection = navigator.connection;
 let unmount;
@@ -24,35 +25,30 @@ function mount() {
   const observer = new ResizeObserver(resize);
 
   function resize() {
-    const width = canvas.clientWidth;
     view.offsetY = canvas.offsetTop;
-    if (view.offsetY < 0) {
-      scrollEnd = document.documentElement.scrollHeight - window.innerHeight + view.offsetY;
-      if (width !== view.width) alignEdges();
+    if (scroller === content) {
+      scrollEnd = content.scrollHeight - content.clientHeight;
+      // Only the content moves. Keep the root inset behind Safari's toolbars.
+      if (window.visualViewport?.scale === 1 && window.scrollY !== -view.offsetY) {
+        window.scrollTo({ top: -view.offsetY });
+      }
     }
-    view.width = width;
+    view.width = canvas.clientWidth;
     view.height = canvas.clientHeight;
     view.frameHeight = app.clientHeight;
     view.pixelRatio = window.devicePixelRatio;
-    view.scrollY = contentY() + view.offsetY;
+    view.scrollY = contentY();
     worker?.postMessage(view);
   }
 
-  // Keep the camera with the content while the toolbar spacers scroll past.
+  // Ignore elastic overscroll in the camera's parallax.
   function contentY() {
-    if (view.offsetY >= 0) return window.scrollY;
-    return Math.max(-view.offsetY, Math.min(window.scrollY, scrollEnd));
-  }
-
-  // Only leave a spacer at rest, never during a swipe or its momentum.
-  function alignEdges() {
-    if (window.visualViewport?.scale > 1) return;
-    const top = contentY();
-    if (Math.abs(window.scrollY - top) >= 1) window.scrollTo({ top });
+    if (scroller === window) return window.scrollY;
+    return Math.max(0, Math.min(content.scrollTop, scrollEnd));
   }
 
   function scroll() {
-    view.scrollY = contentY() + view.offsetY;
+    view.scrollY = contentY();
     worker?.postMessage({ scrollY: view.scrollY });
   }
 
@@ -61,12 +57,13 @@ function mount() {
     stopped = true;
     observer.disconnect();
     window.removeEventListener('resize', resize);
-    window.removeEventListener('scroll', scroll);
-    document.removeEventListener('scrollend', alignEdges);
+    scroller.removeEventListener('scroll', scroll);
     worker?.terminate();
     dispose?.();
+    const top = contentY();
     canvas.remove();
     app.classList.remove('ready');
+    if (scroller === content) window.scrollTo({ top });
   }
 
   function onStatus(status) {
@@ -95,13 +92,15 @@ function mount() {
     }
   }
 
+  const top = window.scrollY;
   app.appendChild(canvas);
+  const scroller = canvas.offsetTop < 0 ? content : window;
+  if (scroller === content) content.scrollTop = top;
   resize();
   // Safari can update viewport units without firing a window resize.
   observer.observe(app);
   window.addEventListener('resize', resize);
-  window.addEventListener('scroll', scroll, { passive: true });
-  document.addEventListener('scrollend', alignEdges);
+  scroller.addEventListener('scroll', scroll, { passive: true });
 
   // Local files have opaque origins and cannot reliably launch a worker.
   if (location.protocol !== 'file:' && canvas.transferControlToOffscreen && window.Worker) {

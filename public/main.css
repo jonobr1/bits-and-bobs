@@ -172,26 +172,26 @@ body .substack:before {
   @media (display-mode: browser) {
     html:has(#app canvas) {
       --toolbar-space: min(168px, 30svh);
+      overflow: hidden;
+      overscroll-behavior-y: none;
     }
-    html:has(#app canvas) #main-content::before,
-    html:has(#app canvas) #seo::after {
-      content: "";
-      display: block;
-      height: var(--toolbar-space);
+    html:has(#app canvas) body {
+      height: 100lvh;
+      padding-block: var(--toolbar-space);
+    }
+    html:has(#app canvas) #seo {
+      position: fixed;
+      inset: calc(-1 * var(--toolbar-space)) 0;
+      padding-block: var(--toolbar-space);
+      scroll-padding-block: var(--toolbar-space);
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
     }
     html:has(#app canvas) #app canvas {
       position: absolute;
       top: calc(-1 * var(--toolbar-space));
       height: calc(100svh + 2 * var(--toolbar-space));
       min-height: calc(100% + var(--toolbar-space));
-    }
-    html:has(#app canvas) #we-are {
-      position: sticky;
-      bottom: calc(100dvh - 100lvh);
-    }
-    html:has(#app canvas) #contact {
-      position: sticky;
-      top: calc(100dvh - 100svh);
     }
   }
 }

@@ -180,33 +180,32 @@ body {
   }
 }
 
-// Safari clips fixed layers at the ends of the document. Reserve space for
-// the translucent toolbars without putting the page into scroll-snap mode.
+// Safari clips fixed layers when the document bounces. Keep the document
+// behind the toolbars and let the content scroll independently of the canvas.
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: browser) {
     html:has(#app canvas) {
       --toolbar-space: min(168px, 30svh);
+      overflow: hidden;
+      overscroll-behavior-y: none;
 
-      #main-content::before,
-      #seo::after {
-        content: "";
-        display: block;
-        height: var(--toolbar-space);
+      body {
+        height: 100lvh;
+        padding-block: var(--toolbar-space);
+      }
+      #seo {
+        position: fixed;
+        inset: calc(-1 * var(--toolbar-space)) 0;
+        padding-block: var(--toolbar-space);
+        scroll-padding-block: var(--toolbar-space);
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
       }
       #app canvas {
         position: absolute;
         top: calc(-1 * var(--toolbar-space));
         height: calc(100svh + 2 * var(--toolbar-space));
         min-height: calc(100% + var(--toolbar-space));
-      }
-      // Keep the content in place while the scroll reaches either spacer.
-      #we-are {
-        position: sticky;
-        bottom: calc(100dvh - 100lvh);
-      }
-      #contact {
-        position: sticky;
-        top: calc(100dvh - 100svh);
       }
     }
   }
