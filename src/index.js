@@ -24,14 +24,20 @@ function mount() {
   const view = { mobile: navigator.maxTouchPoints > 0 };
   const observer = new ResizeObserver(resize);
 
+  // Safari can restore the document's scroll position after layout. Keep
+  // the canvas behind both toolbars without changing the content's scroll.
+  function alignBackground() {
+    const top = -view.offsetY;
+    if (window.visualViewport?.scale === 1 && Math.abs(window.scrollY - top) >= 1) {
+      window.scrollTo({ top });
+    }
+  }
+
   function resize() {
     view.offsetY = canvas.offsetTop;
     if (scroller === content) {
       scrollEnd = content.scrollHeight - content.clientHeight;
-      // Only the content moves. Keep the root inset behind Safari's toolbars.
-      if (window.visualViewport?.scale === 1 && window.scrollY !== -view.offsetY) {
-        window.scrollTo({ top: -view.offsetY });
-      }
+      alignBackground();
     }
     view.width = canvas.clientWidth;
     view.height = canvas.clientHeight;
@@ -57,6 +63,9 @@ function mount() {
     stopped = true;
     observer.disconnect();
     window.removeEventListener('resize', resize);
+    window.removeEventListener('scroll', alignBackground);
+    window.removeEventListener('pageshow', alignBackground);
+    window.visualViewport?.removeEventListener('resize', alignBackground);
     scroller.removeEventListener('scroll', scroll);
     worker?.terminate();
     dispose?.();
@@ -100,6 +109,11 @@ function mount() {
   // Safari can update viewport units without firing a window resize.
   observer.observe(app);
   window.addEventListener('resize', resize);
+  if (scroller === content) {
+    window.addEventListener('scroll', alignBackground, { passive: true });
+    window.addEventListener('pageshow', alignBackground);
+    window.visualViewport?.addEventListener('resize', alignBackground);
+  }
   scroller.addEventListener('scroll', scroll, { passive: true });
 
   // Local files have opaque origins and cannot reliably launch a worker.
